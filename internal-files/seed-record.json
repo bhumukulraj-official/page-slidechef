@@ -1,0 +1,129 @@
+{
+  "repoName": "page-slidechef",
+  "lane": "page",
+  "productName": "SlideChef",
+  "displayTitle": "SlideChef - Carousel Template Maker",
+  "sourceFolder": "nestlancer-documentation/projects/37-postchef",
+  "stage": "planning",
+  "seedStatus": "not_seeded",
+  "notes": [
+    "Copied from the planning pack. No quote has been issued, no payment has been received, and no delivery has been accepted.",
+    "Request budget on the studio API is paise. Quote line items are rupees. Payment amounts are paise.",
+    "Assign a real Nestlancer client account before writing seed JSON. Do not mark this project completed in seed until handover evidence exists."
+  ],
+  "request": {
+    "title": "SlideChef - Carousel Template Maker",
+    "description": "Marketers already have the lines and still spend the time laying out each slide. The original business claims are supplied assumptions, not independently validated market statistics.",
+    "buildConcept": "One pasted line becomes one carousel slide in a fixed template, then PNG and PDF export.",
+    "intendedBuyer": "Marketing Agency",
+    "clientAccount": null,
+    "category": "design",
+    "currency": "INR",
+    "budget": {
+      "proposedRupees": 15000,
+      "proposedPaise": 1500000,
+      "minPaise": 1500000,
+      "maxPaise": 1500000,
+      "flexible": false
+    },
+    "requirements": [
+      "F1: Paste up to ten lines. One line becomes one slide.",
+      "F2: Render those lines in one fixed carousel template.",
+      "F3: Edit slide text before export.",
+      "F4: Export PNG slides and a PDF."
+    ],
+    "timeline": null
+  },
+  "quote": {
+    "status": "not_issued",
+    "currency": "INR",
+    "taxPercentage": null,
+    "taxNote": "Tax treatment is unconfirmed. Hosting, domains, messaging, API fees and payment transaction fees are excluded and paid by the client.",
+    "totalRupees": 15000,
+    "totalPaise": 1500000,
+    "pilotLabel": "single-business MVP",
+    "lineItems": [
+      {
+        "description": "Brief, prototype and provider feasibility",
+        "quantity": 1,
+        "unitPriceRupees": 3000,
+        "unitPricePaise": 300000
+      },
+      {
+        "description": "Implement the approved pilot workflow",
+        "quantity": 1,
+        "unitPriceRupees": 8250,
+        "unitPricePaise": 825000
+      },
+      {
+        "description": "Acceptance tests and defect corrections",
+        "quantity": 1,
+        "unitPriceRupees": 2250,
+        "unitPricePaise": 225000
+      },
+      {
+        "description": "Deployment instructions and handover",
+        "quantity": 1,
+        "unitPriceRupees": 1500,
+        "unitPricePaise": 150000
+      }
+    ],
+    "schedule": {
+      "label": "50/50",
+      "advance": {
+        "when": "accepted quote/agreement",
+        "rupees": 7500,
+        "paise": 750000
+      },
+      "final": {
+        "when": "agreed final review gate",
+        "rupees": 7500,
+        "paise": 750000
+      }
+    },
+    "revisionsIncluded": null,
+    "requiresContract": null,
+    "validUntil": null,
+    "excludedScope": "Full Canva replacement, auto-posting, unlimited templates, video export. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification."
+  },
+  "delivery": {
+    "status": "not_started",
+    "truthfulDescription": "proposed SlideChef pilot for Marketing Agency",
+    "gates": [
+      {
+        "id": "M1",
+        "name": "M1 — scope feasibility",
+        "evidence": "F1 inputs, sample data, access/permissions and provider sandbox success",
+        "clientApproval": "Owner approves bounded scope and baseline fixtures",
+        "status": "pending"
+      },
+      {
+        "id": "M2",
+        "name": "M2 — reviewable pilot",
+        "evidence": "Demonstrate F1–F4 and failure handling on staging",
+        "clientApproval": "Owner reviews artifacts and requests in-scope corrections",
+        "status": "pending"
+      },
+      {
+        "id": "M3",
+        "name": "M3 — handover",
+        "evidence": "Acceptance tests, repository/export, deployment instructions and restore evidence",
+        "clientApproval": "Named signatory records final acceptance",
+        "status": "pending"
+      }
+    ],
+    "goNoGo": [
+      "The operator pastes the text. The preview does not fetch URLs.",
+      "Export only the text the operator pasted into the template.",
+      "Human review before publication."
+    ],
+    "repositoryUrl": null,
+    "deploymentUrl": null,
+    "acceptance": {
+      "signatory": null,
+      "date": null
+    },
+    "paymentsReceived": [],
+    "finalDelivery": null
+  }
+}
