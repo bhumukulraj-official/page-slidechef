@@ -1,6 +1,6 @@
 # SlideChef - Carousel Template Maker
 
-- Provisional development budget: **₹15,000** (single-business MVP); within the owner's ₹2,000–₹50,000 range. Tax treatment is unconfirmed.
+- Provisional development budget: **₹29,500** (bounded pilot MVP); within the ₹25,000–₹35,000 project range. Tax treatment is unconfirmed.
 - Intended buyer: Marketing Agency. This describes a target persona, not a verified customer.
 - Build concept: One pasted line becomes one carousel slide in a fixed template, then PNG and PDF export.
 - Client preview: seeded screens cover the pilot. No model API and no live provider account.

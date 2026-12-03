@@ -23,8 +23,8 @@ One pasted line becomes one carousel slide in a fixed template, then PNG and PDF
 - **F4:** Export PNG slides and a PDF.
 
 ## Budget the request would carry
-- Proposed: ₹15,000
-- Same amount in paise for `POST /requests`: 1500000
+- Proposed: ₹29,500
+- Same amount in paise for `POST /requests`: 2950000
 - Currency: INR
 - Flexible: no, until a client negotiates
 - Deadline: not set
