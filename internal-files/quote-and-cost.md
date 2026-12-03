@@ -28,8 +28,12 @@ Quote line items on the studio API use rupees.
 Full Canva replacement, auto-posting, unlimited templates, video export. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification.
 
 ## Still open before a quote is sent
-- Tax inclusive or exclusive
-- Revisions included
-- Whether a contract signature is required
-- Quote valid-until date
-- Warranty, support, cancellation and IP terms
+
+| Item | Owner | Status | Due gate / build impact |
+|---|---|---|---|
+| SC-01 ten-line limit/blank lines/line length/reorder | Client operator + Studio lead | Open — blocker | M1; blocks intake/slides |
+| SC-02 canvas dimensions/fonts/licenses/fixed template layout | Client operator | Open — blocker | M1; blocks template/export |
+| SC-03 text overflow/wrapping/truncation/rejection/warnings | Client operator + Studio lead | Open — blocker | M1; blocks editing |
+| SC-04 PNG/PDF fidelity/dimensions/page order/retention | Client operator | Open — blocker | M2; blocks export |
+| SC-05 asset/font ownership/carousels/acceptance signatory | Client owner | Open — blocker | M2/M3; blocks acceptance |
+| SC-06 tax inclusive/exclusive, revisions, contract signature, quote validity, warranty, support, cancellation and IP | Studio lead + Client owner | Open — commercial gate | Blocks quote/contract |

@@ -1,40 +1,50 @@
 # Architecture — SlideChef
 
-Status: approved minimal design. No source code, migrations or runtime behavior is claimed to exist.
+Status: proposed minimal design for the ₹29,500 bounded pilot. No source code, migrations or runtime behavior is claimed to exist. Decision records are in `adr/`.
 
 ## Deployment shape and modules
-**Next.js full-stack application with server-side domain modules.** Prefer one deployable business backend to keep the ₹29,500 envelope realistic. Preview stack: `Next.js, Canvas`. Select maintained supported versions during implementation. Build the client preview without a language, speech, vision, or image model. Seeded data must be enough to click through F1–F4 without a provider account.
 
-Modules: identity/configuration → source, slide, carousel → provider adapters → audit/error handling. UI requests pass through server-side validation and domain permissions before database writes or provider calls. For a worker-only tool, configuration uses an operator-only file/environment, not unnecessary registration screens.
+**One Next.js full-stack application with server-side domain modules and a canvas/PDF rendering library.** Modules: operator identity → line intake/slide mapping → fixed template/font assets → render/version → slide text editing → PNG/PDF export batch → audit. Every mutation passes server-side validation and operator-scope authorization. No design editor framework, image generation, video export or auto-posting module exists.
 
-Data flow: authorized input → validation/limits → persist minimal record → apply domain logic → human review where required → authorized external action/export → persisted outcome. Slow external operations use a bounded job table/worker where necessary. Start with cron or Postgres-backed job records; add Redis/BullMQ only if workflow concurrency/retry demands justify the extra service (the workflow-builder idea may warrant it after measurement).
+Data flow: up to ten lines → ordered slides → fixed template render → operator edit/version → PNG per slide + PDF from the same version. Rendering/export is synchronous or bounded at this scope and idempotent by version. Partial exports are marked failed and never presented as complete.
 
-## Conceptual data model
-- `Source(text)`
-- `Carousel(sourceId,templateId,status)`
-- `Slide(carouselId,position,title,body)`
-- Add stable IDs, created/updated timestamps and owner/business scope to persisted entities; keep personal fields only when required.
-- Job/Event when asynchronous: id, sourceEventId (unique per provider), entityId, state, attempts, nextAttemptAt and sanitized lastError. Replaying the same event must not duplicate an external effect.
-- AuditEntry: actor, action, resource, timestamp, outcome; redact tokens and sensitive bodies.
+## Conceptual data model and access
 
-Storage proposal: **PostgreSQL for business records and job/event state**. Objects are private by default and referenced by key; downloads require authorized expiring links. DB foreign keys and indexes are to be implemented after entity/volume approval, not presumed present. Enforce relationship ownership and unique provider IDs. Store financial values as integer paise with currency; choose exact decimal arithmetic for rates/quantities, and define rounding before invoice/royalty/calorie-independent calculations.
+- `Carousel(id,businessId,title,status,currentVersion,createdBy)` — Operator read/write; Worker read.
+- `Slide(id,carouselId,order,sourceLine,text,version)` — Operator read/write; Worker read. Unique carousel + order.
+- `TemplateVersion(id,businessId,version,layout,width,height,fontAssets,status,approvedBy)` — Operator read/write/approve; Worker read.
+- `Render(id,carouselId,carouselVersion,templateVersion,status,previewKey,createdAt)` — Operator read; Worker create.
+- `ExportBatch(id,carouselId,renderVersion,exportNumber,status,pdfKey,createdBy,createdAt)` — Operator read/create; Worker render. Unique export ID/number.
+- `ExportAsset(id,exportBatchId,slideId,kind,fileKey,width,height,status)` — Operator read/download; Worker create. Unique export + slide + kind.
+- `AuditEntry(actor,action,resource,timestamp,outcome)` — Operator read; service append.
+
+All entities carry stable IDs, business scope and created/updated timestamps. Slides retain order/source line and exact text. Export batches are complete only when every PNG and the PDF are validated. Exact constraints/retention are implemented after SC-01 to SC-05 close.
 
 ## State flow and invariants
+
 `pasted → rendered → edited → exported`
 
-Reject actions that do not apply to the current state; use a version/transaction guard on competing mutations. A failed provider action preserves retryable state and visible failure evidence. Finished/approved financial or contractual outputs are versioned rather than silently overwritten. No public publication or irreversible write is triggered merely by displaying a preview.
+- Valid line intake creates `pasted` with one slide per accepted line; invalid lines remain unparsed with line errors.
+- Successful render: `pasted → rendered`; template/font changes create a new render version and require re-render.
+- Operator edit: `rendered → edited`; saving preserves exact text and order. Reverting is a new version, not a silent overwrite.
+- Successful export: `edited → exported`; failed export leaves `edited` and a retryable export. Re-export of the same version is idempotent.
+- No state transition adds slides, text, templates, generated images or external posts.
+
+Reject invalid transitions and stale versions. A failed render/export leaves the prior state unchanged and visible for retry.
 
 ## Security and privacy model
-- Default single-business scope. Every resource query checks ownership/membership; role checking alone is insufficient. Explicitly public pages expose only publishable fields.
-- Operator authentication: use one maintained auth mechanism with secure sessions/CSRF protection as applicable. If worker-only, restrict OS/service account and configuration access instead. No phone OTP requirement without a real user need.
-- Store secrets on the server/environment; encrypt long-lived provider tokens and rotate on handover. HTTPS; never ship a service key to browser JavaScript.
-- Validate file type/size and identifiers; sanitize rendered rich text; parameterize DB access; rate-limit public entry points; avoid private-network URL fetching and revalidate redirects/DNS for any URL ingestion.
-- Validate provider webhook signature over the required raw payload; reject stale/replayed events when supported; persist before acknowledging when reliable processing requires it.
-- Use test data before production. Agree retention/deletion, access logs, backup retention and third-party processing consent with the client. Do not put original client screenshots/data in public portfolios.
+
+- Single-operator scope. Every carousel, slide, render and export query checks operator ownership; anonymous access is denied.
+- Use one maintained operator auth mechanism with secure sessions. Worker may render/export but cannot edit text/templates or initiate exports.
+- Validate line counts/lengths, text, template/font versions and export settings; parameterize database access. Escape rendered text.
+- Store exports privately and serve authorized downloads. Record audit for intake, render, edit, export and denied attempts.
+- Use synthetic content until production approval. Agree retention/backup, font/asset licenses and offboarding before real campaign content.
 
 ## Product-specific safety / design decisions
-- The operator pastes the text. The preview does not fetch URLs.
-- Export only the text the operator pasted into the template.
-- Human review before publication.
 
-These are proposed guardrails, not signed ADRs. Full OpenAPI, database DDL, exhaustive state diagrams and vendor-specific code contracts are intentionally deferred until approved scope/provider access.
+- One accepted line maps to exactly one slide; no slide or text is added silently.
+- One fixed template with approved bundled fonts/dimensions; no unlimited templates or generated imagery.
+- Overflow follows the approved wrap/reject/warn rule; no silent truncation.
+- PNGs and PDF come from the same saved version; partial batches are failed, not complete.
+
+These decisions are recorded with Status, Context, Decision and Consequences in `adr/`.

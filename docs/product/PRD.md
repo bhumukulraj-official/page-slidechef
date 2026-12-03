@@ -1,38 +1,47 @@
 # Product requirements — SlideChef
 
-Status: approved for build. Budget envelope: ₹29,500.
+Status: proposed for client confirmation. Budget envelope: ₹29,500. BRD, per-feature behavior and open decisions: `PILOT_SPEC.md`.
 
-## Business problem
-Marketers already have the lines and still spend the time laying out each slide. The original business claims are supplied assumptions, not independently validated market statistics.
+## Business need and payer
+
+Creators turn text outlines into carousel slides manually in design tools. The buyer is one creator/operator; the buyer pays the studio **₹29,500** and pays hosting directly. Today the operator pastes lines into a design file, duplicates slides, edits text and exports images/PDF manually. The job is to paste up to ten lines, render one slide per line in one fixed carousel template, edit slide text and export PNG slides plus a PDF. The buyer can show a consistent carousel from a text outline without a design suite.
 
 ## Users and intended result
-- **Business owner/operator:** Marketing Agency; approves settings, outputs and exceptions.
-- **End user/data subject:** the customer, member, applicant, signer or other affected person where the workflow requires one. Exact permissions and consent are confirmed at kickoff; no public signup by default.
+
+- **Operator:** the only human role. Pastes lines, renders, edits slide text, saves and exports PNG/PDF.
+- **Worker/service:** renders the fixed template and exports assets; cannot add text, change template/fonts or export without operator action.
+- **Anonymous/public:** no access. See `PILOT_SPEC.md` for the permission matrix.
 
 ## Pilot functional requirements
-1. **F1:** Paste up to ten lines. One line becomes one slide.
-2. **F2:** Render those lines in one fixed carousel template.
-3. **F3:** Edit slide text before export.
-4. **F4:** Export PNG slides and a PDF.
+
+1. **F1:** Paste up to ten lines; one accepted line becomes one slide in stable order.
+2. **F2:** Render those lines in one fixed, versioned carousel template with approved dimensions/fonts.
+3. **F3:** Edit slide text before export with approved overflow behavior and version history.
+4. **F4:** Export one PNG per slide and a PDF from the same saved version, with complete-batch validation and idempotent retries.
 
 ## Main user journey
-The operator opens the seeded preview, completes one case on screen, checks the result, and confirms it in history. A failed save or export stays visible for retry. The preview calls no language, speech, vision, or image model.
+
+The operator pastes up to ten lines and renders the fixed template. The operator edits slide text and saves the version. Export produces one PNG per slide and a PDF in the same order. Overflow follows the approved rule, partial exports are marked failed and no text, template or generated image is added.
 
 Domain lifecycle proposal: `pasted → rendered → edited → exported`.
 
 ## Acceptance and success evidence
-- Demonstrate F1–F4 using client-approved synthetic fixtures and retain sanitized evidence in the handover checklist.
-- Validate one normal case, one invalid input, one permission failure and one provider failure before go-live. See TESTING_STRATEGY.md for feature-specific checks.
-- No unsupported claims of accuracy, legal/tax compliance, saved costs, revenue uplift or production performance. Agree numeric targets using a real representative pilot dataset before acceptance.
-- For asynchronous actions, show queued/failed/retry state rather than an incorrect success message. No silent data loss or duplicate external action on a retried input.
+
+- Demonstrate F1–F4 using the pass/fail cases in `../engineering/TESTING_STRATEGY.md`; retain sanitized evidence in the handover checklist.
+- Prove the ten-line boundary, blank/long-line behavior, exact line/slide mapping, overflow handling, font/dimension fidelity and complete PNG/PDF batches.
+- Prove a partial export is not presented as complete and worker/anonymous cannot edit text or access another operator's carousel.
+- No Canva replacement, auto-posting, unlimited templates, video export or image generation claim. Agree numeric targets using representative carousels before acceptance.
 
 ## Dependencies and launch constraints
-- The operator pastes the text. The preview does not fetch URLs.
-- Export only the text the operator pasted into the template.
-- Human review before publication.
+
+- The client supplies line/length limits, dimensions/fonts, overflow behavior, export fidelity and asset ownership (`PILOT_SPEC.md` §3).
+- One operator, up to ten lines/slides per carousel, one fixed template, one font set and one production environment.
+- No Canva replacement, auto-posting, unlimited templates, video export or image generation.
 
 ## Non-functional baseline
-Use HTTPS, server-side secrets, least-privileged operator access, input limits and audit trails for important writes. UI must expose empty/loading/error states, keyboard-accessible controls and mobile-readable primary screens where a web UI is included. Baseline workload is one business and the explicit limits above, not an unlimited multi-tenant SaaS. Availability, response-time and recovery SLAs are not sold at this price.
+
+Use HTTPS, server-side secrets, least-privileged operator access, input limits and audit trails for important writes. UI must expose empty/loading/error states, keyboard-accessible controls and mobile-readable editing/preview screens. Baseline workload is one operator/ten slides, not a design platform. Availability, response-time and recovery SLAs are not sold at this price.
 
 ## Decisions required before build
-Confirm actual client, user roles, permission matrix, sample inputs, provider eligibility, allowed data processing region, consent/retention policy, expected volume and acceptance signatory. Confirm whether original claims deferred by SCOPE.md need a separately priced phase.
+
+See `PILOT_SPEC.md` §3. SC-01 through SC-05 are unresolved build/acceptance blockers; SC-06 is a commercial gate.
